@@ -46,7 +46,7 @@ jobs:
         with:
           fetch-depth: 0
           clean: true
-      - uses: simp/github-action-build-and-sign-pkg-single-rpm@main
+      - uses: ./
         name: 'Build & sign RPM(s) under ${{ matrix.build.path_to_build }}'
         id: build-and-sign-rpm
         with:
@@ -54,6 +54,7 @@ jobs:
           gpg_signing_key_id: ${{ secrets.SIMP_DEV_GPG_SIGNING_KEY_ID }}
           gpg_signing_key_passphrase: ${{ secrets.SIMP_DEV_GPG_SIGNING_KEY_PASSPHRASE }}
           path_to_build: ${{ matrix.build.path_to_build }}
+          simp_core_ref_for_building_rpms: ${{ secrets.SIMP_CORE_REF_FOR_BUILDING_RPMS }}
           simp_builder_docker_image: 'ghcr.io/simp/simp-${{ matrix.build_container }}-build:latest'
           verbose: yes
 
@@ -90,7 +91,7 @@ jobs:
             [[ "$rpm_version" == "1.2.3" ]] || { echo "::error ::Expected RPM version '1.2.3', got '$rpm_version': $file"; exit 88; }
             echo "RPM is expected version: $file"
 
-            rpm -K "$file" || { echo "::error ::Signature check failed: $file"; exit 88; }
+            sudo rpm -K "$file" || { echo "::error ::Signature check failed: $file"; exit 88; }
             sig="$(rpm -q --qf '%{RSAHEADER:pgpsig}' -p "$file")"
             [[ "$sig" == RSA/SHA512* ]] || { echo "::error ::Expected an RSA/SHA512 signature, got '$sig': $file"; exit 88; }
             echo "RPM is signed with RSA/SHA512: $file"

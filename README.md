@@ -133,7 +133,7 @@ the Pull Request submitter is trusted):
   <tr>
     <td><strong><code>gpg_public_key_name</code></strong></td>
     <td>No</td>
-    <td>Base name of the exported public key file, which is written as `&lt;name&gt;.pub.asc`<br /><em>Default:</em> <code>RPM-GPG-KEY-SIMP-UNSTABLE-2</code></td>
+    <td>Base name of the exported public key file, which is written as <code>&lt;name&gt;.pub.asc</code><br /><em>Default:</em> <code>RPM-GPG-KEY-SIMP-UNSTABLE-2</code></td>
   </tr>
 
   <tr>
