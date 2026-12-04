@@ -89,4 +89,9 @@ jobs:
             rpm_version="$(rpm -q --qf '%{RPMTAG_VERSION}' -p "$file")"
             [[ "$rpm_version" == "1.2.3" ]] || { echo "::error ::Expected RPM version '1.2.3', got '$rpm_version': $file"; exit 88; }
             echo "RPM is expected version: $file"
+
+            rpm -K "$file" || { echo "::error ::Signature check failed: $file"; exit 88; }
+            sig="$(rpm -q --qf '%{RSAHEADER:pgpsig}' -p "$file")"
+            [[ "$sig" == RSA/SHA512* ]] || { echo "::error ::Expected an RSA/SHA512 signature, got '$sig': $file"; exit 88; }
+            echo "RPM is signed with RSA/SHA512: $file"
           done

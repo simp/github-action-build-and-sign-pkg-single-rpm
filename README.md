@@ -125,6 +125,18 @@ the Pull Request submitter is trusted):
   </tr>
 
   <tr>
+    <td><strong><code>gpg_digest_algo</code></strong></td>
+    <td>No</td>
+    <td>Digest algorithm for the RPM signatures: sha256, sha384 or sha512<br /><em>Default:</em> <code>sha512</code></td>
+  </tr>
+
+  <tr>
+    <td><strong><code>gpg_public_key_name</code></strong></td>
+    <td>No</td>
+    <td>Base name of the exported public key file, which is written as `&lt;name&gt;.pub.asc`<br /><em>Default:</em> <code>RPM-GPG-KEY-SIMP-UNSTABLE-2</code></td>
+  </tr>
+
+  <tr>
     <td><strong><code>path_to_build</code></strong></td>
     <td>No</td>
     <td>Path to directory to build<br /><em>Default:</em> <code>${{ github.workspace }}</code></td>
