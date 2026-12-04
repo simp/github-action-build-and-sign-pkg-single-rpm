@@ -63,7 +63,7 @@ container__gpg_sign_rpms()
   local build_path="$2"
 
   # shellcheck disable=SC2016
-  sign_cmd="$(printf 'rpmsign --define "_gpg_name %s" --define "_gpg_path ~/.gnupg" --resign ' "$SIMP_DEV_GPG_SIGNING_KEY_ID")"
+  sign_cmd="$(printf 'rpmsign --define "_gpg_name %s" --define "_gpg_path ~/.gnupg" --define "_gpg_digest_algo %s" --resign ' "$SIMP_DEV_GPG_SIGNING_KEY_ID" "$GPG_DIGEST_ALGO")"
   "$CONTAINER_EXE" exec -i "$container_name" /bin/bash -c \
     "su -l build_user -c 'ls -1 $build_path/dist/*.rpm | xargs $sign_cmd'"
 }
@@ -141,12 +141,24 @@ BUILD_PATH=/home/build_user/simp-core/_pupmod_to_build
 BUILD_PATH_BASENAME="$(basename "$BUILD_PATH")"
 SIGNING_CONTAINER=sign_el8
 RPM_GPG_KEY_EXPORT_NAME="${RPM_GPG_KEY_EXPORT_NAME:-RPM-GPG-KEY-SIMP-UNSTABLE-2}"
+GPG_DIGEST_ALGO="${GPG_DIGEST_ALGO:-sha512}"
 SIMP_RAKE_PKG_verbose="${SIMP_RAKE_PKG_verbose:-no}"
 SIMP_PKG_verbose="${SIMP_PKG_verbose:-no}"
 
 # So far we haven't needed to log into the docker registry to pull the image
 # but at some point, we probably will:
 ### "$CONTAINER_EXE" login "$DOCKER_REGISTRY" -u "$DOCKER_USERNAME" --password-stdin <<< "$DOCKER_PASSWORD"
+
+# Both values are interpolated into nested shell commands, so only accept
+# known-safe values
+if [[ ! "$GPG_DIGEST_ALGO" =~ ^sha(256|384|512)$ ]]; then
+  printf '::error ::gpg_digest_algo must be sha256, sha384 or sha512 (got "%s")!\n' "$GPG_DIGEST_ALGO"
+  exit 88
+fi
+if [[ ! "$RPM_GPG_KEY_EXPORT_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+  printf '::error ::gpg_public_key_name may contain only letters, digits, ".", "_" and "-" (got "%s")!\n' "$RPM_GPG_KEY_EXPORT_NAME"
+  exit 88
+fi
 
 if [ ! -d "$PATH_TO_BUILD" ]; then
   # shellcheck disable=SC2016

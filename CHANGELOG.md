@@ -19,6 +19,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `gpg_digest_algo` input, which sets the digest algorithm for RPM
+  signatures. It defaults to `sha512`; previously `rpmsign` used its own
+  default, SHA-256.
+- `gpg_public_key_name` input, which names the exported public key file
+  (`<name>.pub.asc`). It defaults to `RPM-GPG-KEY-SIMP-UNSTABLE-2`, the name
+  previously hard-coded.
+
 ### Changed
 
 - The default build image and the signing image are now

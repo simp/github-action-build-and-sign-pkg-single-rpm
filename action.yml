@@ -15,6 +15,14 @@ inputs:
   gpg_signing_key_passphrase:
     description: 'Passphrase to use the GPG signing key'
     required: true
+  gpg_digest_algo:
+    description: 'Digest algorithm for the RPM signatures: sha256, sha384 or sha512'
+    required: false
+    default: 'sha512'
+  gpg_public_key_name:
+    description: 'Base name of the exported public key file, which is written as `<name>.pub.asc`'
+    required: false
+    default: 'RPM-GPG-KEY-SIMP-UNSTABLE-2'
   path_to_build:
     description: 'Path to directory to build'
     required: false
@@ -59,6 +67,8 @@ runs:
         SIMP_DEV_GPG_SIGNING_KEY: ${{ inputs.gpg_signing_key }}
         SIMP_DEV_GPG_SIGNING_KEY_ID: ${{ inputs.gpg_signing_key_id }}
         SIMP_DEV_GPG_SIGNING_KEY_PASSPHRASE: ${{ inputs.gpg_signing_key_passphrase }}
+        GPG_DIGEST_ALGO: ${{ inputs.gpg_digest_algo }}
+        RPM_GPG_KEY_EXPORT_NAME: ${{ inputs.gpg_public_key_name }}
         PATH_TO_BUILD: ${{ inputs.path_to_build }}
         SIMP_CORE_REF_FOR_BUILDING_RPMS: ${{ inputs.simp_core_ref_for_building_rpms }}
         SIMP_BUILD_IMAGE: ${{ inputs.simp_builder_docker_image }}
