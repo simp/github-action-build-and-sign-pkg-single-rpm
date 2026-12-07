@@ -25,6 +25,9 @@ copy_local_dir_into_container()
 
 # 1. Ensure simp-core is checked out to a stable ref for RPM builds
 # 2. Build RPM(s) with `rake pkg:single`
+#
+# `su -l` resets the environment, so variables rake must see are set inside
+# the command it runs
 container__build_rpms()
 {
   local container_name="$1"
@@ -32,7 +35,7 @@ container__build_rpms()
     -e "SIMP_RAKE_PKG_verbose=$SIMP_RAKE_PKG_verbose" \
     -e "SIMP_PKG_verbose=$SIMP_PKG_verbose" \
     "$container_name" /bin/bash -c \
-    "su -l build_user -c 'cd simp-core; git fetch origin; git checkout $SIMP_CORE_REF_FOR_BUILDING_RPMS; bundle; bundle update --conservative simp-rake-helpers; bundle exec rake pkg:single[\$PWD/${BUILD_PATH_BASENAME}]'"
+    "su -l build_user -c 'cd simp-core; git fetch origin; git checkout $SIMP_CORE_REF_FOR_BUILDING_RPMS; bundle; bundle update --conservative simp-rake-helpers; SIMP_PKG_upper_bound_recommends=$SIMP_PKG_upper_bound_recommends bundle exec rake pkg:single[\$PWD/${BUILD_PATH_BASENAME}]'"
 }
 
 # Set up GPG to run non-interactively and sign RPMs
@@ -144,12 +147,13 @@ RPM_GPG_KEY_EXPORT_NAME="${RPM_GPG_KEY_EXPORT_NAME:-RPM-GPG-KEY-SIMP-UNSTABLE-2}
 GPG_DIGEST_ALGO="${GPG_DIGEST_ALGO:-sha512}"
 SIMP_RAKE_PKG_verbose="${SIMP_RAKE_PKG_verbose:-no}"
 SIMP_PKG_verbose="${SIMP_PKG_verbose:-no}"
+SIMP_PKG_upper_bound_recommends="${SIMP_PKG_upper_bound_recommends:-yes}"
 
 # So far we haven't needed to log into the docker registry to pull the image
 # but at some point, we probably will:
 ### "$CONTAINER_EXE" login "$DOCKER_REGISTRY" -u "$DOCKER_USERNAME" --password-stdin <<< "$DOCKER_PASSWORD"
 
-# Both values are interpolated into nested shell commands, so only accept
+# These values are interpolated into nested shell commands, so only accept
 # known-safe values
 if [[ ! "$GPG_DIGEST_ALGO" =~ ^sha(256|384|512)$ ]]; then
   printf '::error ::gpg_digest_algo must be sha256, sha384 or sha512 (got "%s")!\n' "$GPG_DIGEST_ALGO"
@@ -157,6 +161,11 @@ if [[ ! "$GPG_DIGEST_ALGO" =~ ^sha(256|384|512)$ ]]; then
 fi
 if [[ ! "$RPM_GPG_KEY_EXPORT_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
   printf '::error ::gpg_public_key_name may contain only letters, digits, ".", "_" and "-" (got "%s")!\n' "$RPM_GPG_KEY_EXPORT_NAME"
+  exit 88
+fi
+
+if [[ ! "$SIMP_PKG_upper_bound_recommends" =~ ^(yes|no)$ ]]; then
+  printf '::error ::upper_bound_recommends must be yes or no (got "%s")!\n' "$SIMP_PKG_upper_bound_recommends"
   exit 88
 fi
 
