@@ -39,6 +39,7 @@ jobs:
            - label: 'pupmod RPM'
              path_to_build: 'tests/pupmod'
              expected_rpm_count: 2
+             check_upper_bound_recommends: true
     steps:
       - name: 'Ensure `rpm` is installed'
         run: 'command -v rpm || if command -v apt-get; then sudo apt-get update; sudo apt-get install -y rpm; fi ||:'
@@ -64,6 +65,7 @@ jobs:
           rpm_file_paths: ${{ steps.build-and-sign-rpm.outputs.rpm_file_paths }}
           rpm_gpg_file: ${{ steps.build-and-sign-rpm.outputs.rpm_gpg_file }}
           expected_rpm_count: ${{ matrix.build.expected_rpm_count }}
+          check_upper_bound_recommends: ${{ matrix.build.check_upper_bound_recommends }}
         run: |
           [ -z "$rpm_file_paths" ] && { echo '::error ::$rpm_file_paths cannot be empty!'; exit 88; }
           files=(${rpm_file_paths})
@@ -95,4 +97,22 @@ jobs:
             sig="$(rpm -q --qf '%{RSAHEADER:pgpsig}' -p "$file")"
             [[ "$sig" == RSA/SHA512* ]] || { echo "::error ::Expected an RSA/SHA512 signature, got '$sig': $file"; exit 88; }
             echo "RPM is signed with RSA/SHA512: $file"
+
+            # tests/pupmod/metadata.json gives every dependency an upper bound
+            if [[ "$check_upper_bound_recommends" == true && "$file" != *.src.rpm ]]; then
+              requires="$(rpm -qp --requires "$file")"
+              echo "$requires"
+              if grep -E '^pupmod-\S+\s+<' <<< "$requires"; then
+                echo "::error ::Expected no upper bounds in Requires: $file"; exit 88
+              fi
+              grep -q '^pupmod-simp-simplib' <<< "$requires" || \
+                { echo "::error ::Expected a Requires on pupmod-simp-simplib: $file"; exit 88; }
+              echo "RPM has no upper bounds in Requires: $file"
+
+              recommends="$(rpm -qp --recommends "$file")"
+              echo "$recommends"
+              grep -qE '^pupmod-simp-simplib\s+<\s+5\.0\.0$' <<< "$recommends" || \
+                { echo "::error ::Expected 'pupmod-simp-simplib < 5.0.0' in Recommends: $file"; exit 88; }
+              echo "RPM has upper bounds in Recommends: $file"
+            fi
           done

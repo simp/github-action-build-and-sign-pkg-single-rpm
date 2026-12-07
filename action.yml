@@ -37,6 +37,14 @@ inputs:
     description: 'A ref (usually tagged release) in simp-core that is stable enough to build RPMs'
     required: false
     default: '6.5.0-1'
+  upper_bound_recommends:
+    description: >-
+      If "yes", writes the upper bounds (`<`, `<=`) of the RPM's dependencies as
+      weak `Recommends` instead of `Requires`.
+      Needs simp-rake-helpers 7.2.0 or later at `simp_core_ref_for_building_rpms`;
+      older versions ignore it
+    required: false
+    default: 'yes'
   verbose:
     description: 'If "yes", enables verbose logging while building the RPM'
     required: false
@@ -74,5 +82,6 @@ runs:
         SIMP_BUILD_IMAGE: ${{ inputs.simp_builder_docker_image }}
         SIMP_RAKE_PKG_verbose: ${{ inputs.verbose }}
         SIMP_PKG_verbose: ${{ inputs.verbose }}
+        SIMP_PKG_upper_bound_recommends: ${{ inputs.upper_bound_recommends }}
       run: ${{ github.action_path }}/build-signed-pkg-single-rpm.bash
 

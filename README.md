@@ -156,6 +156,12 @@ the Pull Request submitter is trusted):
   </tr>
 
   <tr>
+    <td><strong><code>upper_bound_recommends</code></strong></td>
+    <td>No</td>
+    <td>If "yes", writes the upper bounds (<code>&lt;</code>, <code>&lt;=</code>) of the RPM's dependencies as weak <code>Recommends</code> instead of <code>Requires</code>. Needs simp-rake-helpers 7.2.0 or later at <code>simp_core_ref_for_building_rpms</code>; older versions ignore it<br /><em>Default:</em> <code>yes</code></td>
+  </tr>
+
+  <tr>
     <td><strong><code>verbose</code></strong></td>
     <td>No</td>
     <td>If "yes", enables verbose logging while building the RPM<br /><em>Default:</em> <code>yes</code></td>

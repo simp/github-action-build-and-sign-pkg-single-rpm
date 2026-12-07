@@ -17,6 +17,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Removed
 -->
 
+## [2.6.0] - 2026-12-07
+
+### Added
+
+- `upper_bound_recommends` input, which writes the upper bounds (`<`, `<=`)
+  of a Puppet module RPM's dependencies as weak `Recommends` instead of
+  `Requires`, so a newer dependency no longer blocks installing it. It defaults to `yes` and needs simp-rake-helpers 7.2.0 or
+  later at `simp_core_ref_for_building_rpms`; older versions ignore it.
+
 ## [2.5.0] - 2026-12-03
 
 ### Added
@@ -128,4 +137,5 @@ Initial release!
 [2.4.0]: https://github.com/simp/github-action-build-and-sign-pkg-single-rpm/compare/2.3.0...2.4.0
 [2.4.1]: https://github.com/simp/github-action-build-and-sign-pkg-single-rpm/compare/2.4.0...2.4.1
 [2.5.0]: https://github.com/simp/github-action-build-and-sign-pkg-single-rpm/compare/2.4.1...2.5.0
-[Unreleased]: https://github.com/simp/github-action-build-and-sign-pkg-single-rpm/compare/2.5.0...HEAD
+[2.6.0]: https://github.com/simp/github-action-build-and-sign-pkg-single-rpm/compare/2.5.0...2.6.0
+[Unreleased]: https://github.com/simp/github-action-build-and-sign-pkg-single-rpm/compare/2.6.0...HEAD
